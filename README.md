@@ -15,9 +15,6 @@ Three containers working together, orchestrated with Docker Compose:
 | **tools** | Calculator + clock microservice | The departments — do the actual work |
 | **redis** | Per-session conversation memory | The office register — remembers who said what |
 
-Part of the *Dockerize Everything: ML → LLM → Agents* masterclass.
-This is **Project 3 of 3** (after QuickBite ETA and ScalerGPT).
-
 ---
 
 ## ⚠️ Read this first — the rules that prevent 90% of problems
