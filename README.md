@@ -226,27 +226,10 @@ loop (max 5 times):
   `/chat` request, long after Redis has booted. Chroma's client connects
   immediately at startup, which is why it needed the polite-knocking loop.
 
----
-
-## 🪤 Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| Edited a file, nothing changed | Rebuild: `docker compose up -d --build` |
-| A service missing from `docker compose ps` | It exited. `docker compose ps -a`, then `docker compose logs <service>`. |
-| Agent exits with `OPENAI_API_KEY is missing` | Step 2. Create `.env` with a real key, then `docker compose up -d --force-recreate`. |
-| `AuthenticationError` / `401` in agent logs | Key is wrong, or has stray quotes/spaces in `.env`. |
-| `RateLimitError` / `insufficient_quota` | No credit on your OpenAI account. Add billing. |
-| `curl localhost:7000` fails | **That's correct behavior** — tools is private by design. See Step 7. |
-| `port is already allocated` on 9000 | `lsof -i :9000` to find the culprit, or change the mapping to `"9090:9000"`. |
-| `tool call failed` inside the answer | Tools container is down: `docker compose ps -a`, `docker compose logs tools`. |
-| Agent gives a wrong/odd answer | Check `docker compose logs -f` while asking — you can see whether tools were actually called. |
-| Terminal stuck at `quote>` | You pasted a `#` comment into zsh. Ctrl+C, re-run without it. |
-| Edited `.env`, no effect | `docker compose up -d --force-recreate` |
 
 ---
 
-## 🔑 Key concepts demonstrated
+## 🔑 Key concepts Used
 
 - **Microservice separation** — agent and tools are independent services with
   independent code, dependencies, images, and lifecycles
@@ -255,22 +238,5 @@ loop (max 5 times):
 - **Service-name networking** — `http://tools:7000`, `host="redis"`; never IPs
 - **The agent pattern** — think → act → observe, with a loop cap as a safety fuse
 - **Stateful memory** — Redis + a volume = conversations that survive restarts
-- **Lazy vs eager connections** — why Redis needs no retry loop but Chroma did
 
----
 
-## 🏠 Homework
-
-1. **Easy** — Add a third tool to `tools/app.py` (e.g. a random-number endpoint),
-   describe it in `TOOL_DEFS`, rebuild, and ask the agent to use it.
-2. **Medium** — Add a `GET /history/{session_id}` endpoint to the agent that
-   returns the stored conversation from Redis.
-3. **Hard** — Add a *weather* tool that calls a free weather API, updating ONLY
-   the tools service — prove the agent container never rebuilt (check
-   `docker images` timestamps).
-4. **Boss level** — Add a fourth service: a minimal HTML chat front end served
-   by nginx, talking to the agent. Four containers, one compose file.
-
----
-
-Made with 🐳 for **Future with Shivank**
